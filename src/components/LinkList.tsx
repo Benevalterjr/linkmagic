@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Copy, Edit } from "lucide-react";
+import { Copy, Edit, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { EditLinkDialog } from "./EditLinkDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Link {
   id: string;
@@ -22,6 +33,36 @@ interface LinkListProps {
 
 export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
   const [editingLink, setEditingLink] = useState<Link | null>(null);
+  const [deletingLink, setDeletingLink] = useState<Link | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleCopy = (linkId: string) => {
+    const magicLink = `${window.location.origin}/l/${linkId}`;
+    navigator.clipboard.writeText(magicLink);
+    toast.success("Link copiado para a área de transferência!");
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingLink) return;
+    setIsDeleting(true);
+    try {
+      const { error } = await supabase.functions.invoke('delete-link', {
+        body: { linkId: deletingLink.id },
+      });
+
+      if (error) {
+        throw new Error(error.message || "Ocorreu um erro ao deletar o link.");
+      }
+
+      toast.success("Link deletado com sucesso!");
+      onLinksChanged();
+      setDeletingLink(null);
+    } catch (error: any) {
+      toast.error(error.message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   if (links.length === 0) {
     return (
@@ -31,12 +72,6 @@ export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
       </div>
     );
   }
-
-  const handleCopy = (linkId: string) => {
-    const magicLink = `${window.location.origin}/l/${linkId}`;
-    navigator.clipboard.writeText(magicLink);
-    toast.success("Link copiado para a área de transferência!");
-  };
 
   return (
     <>
@@ -78,6 +113,10 @@ export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
                         <Copy className="h-4 w-4 mr-2" />
                         Copiar Link
                       </Button>
+                      <Button variant="destructive" size="sm" onClick={() => setDeletingLink(link)}>
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Deletar
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
@@ -96,6 +135,23 @@ export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
         }}
         onSuccess={onLinksChanged}
       />
+      <AlertDialog open={!!deletingLink} onOpenChange={(isOpen) => !isOpen && setDeletingLink(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. Isso deletará permanentemente o seu link.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} disabled={isDeleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Confirmar Exclusão
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };
