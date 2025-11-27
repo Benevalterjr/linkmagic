@@ -32,7 +32,6 @@ serve(async (req) => {
       return new Response("Link ID is required", { status: 400 });
     }
 
-    // Use the ANON KEY because we've set up a public read policy (RLS)
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
@@ -44,16 +43,22 @@ serve(async (req) => {
       .eq('id', linkId)
       .single();
 
+    const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
+    const protocol = host?.includes('localhost') ? 'http' : 'https';
+    const siteUrl = `${protocol}://${host}`;
+
     if (error || !link) {
       console.error('Error fetching link or link not found:', error);
-      const siteUrl = new URL(req.url).origin;
       return new Response(
-        `<html><head><title>Not Found</title></head><body>Redirecting...<script>window.location.replace("${siteUrl}/404");</script></body></html>`,
-        { headers: { 'Content-Type': 'text/html' } }
+        `<html><head><title>Not Found</title><meta http-equiv="refresh" content="0;url=${siteUrl}/404"></head><body>Redirecting...</body></html>`,
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+          status: 404 
+        }
       );
     }
 
-    const pageUrl = `${url.origin}/l/${link.id}`;
+    const pageUrl = `${siteUrl}/l/${link.id}`;
     const title = escapeHtml(link.title);
     const description = escapeHtml(link.subtitle);
     const imageUrl = escapeHtml(link.og_image_url);
@@ -61,13 +66,12 @@ serve(async (req) => {
 
     const html = `
       <!DOCTYPE html>
-      <html lang="en">
+      <html lang="pt-BR">
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>${title}</title>
         
-        <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
         <meta property="og:url" content="${pageUrl}">
         <meta property="og:title" content="${title}">
@@ -76,28 +80,25 @@ serve(async (req) => {
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
 
-        <!-- Twitter -->
         <meta property="twitter:card" content="summary_large_image">
         <meta property="twitter:url" content="${pageUrl}">
         <meta property="twitter:title" content="${title}">
         <meta property="twitter:description" content="${description}">
         <meta property="twitter:image" content="${imageUrl}">
 
-        <script type="text/javascript">
-          window.location.replace("${destinationUrl}");
-        </script>
+        <meta http-equiv="refresh" content="0;url=${destinationUrl}">
       </head>
       <body>
-        <noscript>
-          <p>Redirecting to <a href="${destinationUrl}">${destinationUrl}</a>.</p>
-        </noscript>
-        <p>Please wait while we redirect you...</p>
+        <p>Redirecionando para <a href="${destinationUrl}">${destinationUrl}</a>.</p>
       </body>
       </html>
     `;
+    
+    const headers = new Headers(corsHeaders);
+    headers.set('Content-Type', 'text/html; charset=utf-8');
 
     return new Response(html, {
-      headers: { ...corsHeaders, 'Content-Type': 'text/html' },
+      headers: headers,
       status: 200,
     });
 
