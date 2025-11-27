@@ -45,9 +45,18 @@ export const LinkList = ({ links }: LinkListProps) => {
                 <CardTitle className="text-xl">{link.title}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400 break-all">
-                  <strong>Destino:</strong> {link.destination_url}
-                </p>
+                <div className="text-sm text-gray-500 dark:text-gray-400">
+                  <strong>Destino:</strong>
+                  <a
+                    href={link.destination_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-1 hover:underline block truncate"
+                    title={link.destination_url}
+                  >
+                    {link.destination_url}
+                  </a>
+                </div>
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-gray-400 dark:text-gray-500">
                     Criado em: {new Date(link.created_at).toLocaleDateString()}

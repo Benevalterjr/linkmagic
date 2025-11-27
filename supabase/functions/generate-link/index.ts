@@ -11,43 +11,42 @@ const corsHeaders = {
 const CLOUDINARY_CLOUD_NAME = 'dm7142snq';
 const CLOUDINARY_BASE_URL = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 
-// Simplified config for manual URL building
+// Configuração de templates atualizada para melhor aparência
 const TEMPLATE_CONFIG = {
   template1: {
     publicId: 'Gemini_Generated_Image_pvjmrdpvjmrdpvjm_ql4na5',
-    title: { font: 'Arial', size: 70, color: '000000', offsetY: -50 },
-    subtitle: { font: 'Arial', size: 40, color: '555555', offsetY: 50 },
+    title: { font: 'Arial', size: 80, color: 'FFFFFF', offsetY: -80, width: 1000 },
+    subtitle: { font: 'Arial', size: 50, color: 'EEEEEE', offsetY: 80, width: 800 },
   },
   template2: {
     publicId: 'placeholder_template_2', // SUBSTITUIR
-    title: { font: 'Arial', size: 70, color: 'FFFFFF', offsetY: -50 },
-    subtitle: { font: 'Arial', size: 40, color: 'DDDDDD', offsetY: 50 },
+    title: { font: 'Arial', size: 80, color: 'FFFFFF', offsetY: -80, width: 1000 },
+    subtitle: { font: 'Arial', size: 50, color: 'DDDDDD', offsetY: 80, width: 800 },
   },
   template3: {
     publicId: 'placeholder_template_3', // SUBSTITUIR
-    title: { font: 'Arial', size: 70, color: '00008B', offsetY: -50 },
-    subtitle: { font: 'Arial', size: 40, color: '1E90FF', offsetY: 50 },
+    title: { font: 'Arial', size: 80, color: '00008B', offsetY: -80, width: 1000 },
+    subtitle: { font: 'Arial', size: 50, color: '1E90FF', offsetY: 80, width: 800 },
   }
 };
 
-// Helper to build the URL manually
+// Helper atualizado para construir a URL com quebra de linha
 function generateCloudinaryUrl(publicId: string, title: string, subtitle: string | undefined, config: any) {
   const transformations = [];
 
-  // Cloudinary requires special encoding for text overlays
   const encodeText = (text: string) => {
     return encodeURIComponent(text).replace(/,/g, '%252C').replace(/\//g, '%252F');
   }
 
-  // Title transformation
+  // Transformação do título com largura e ajuste
   const encodedTitle = encodeText(title);
-  const titleTransformation = `l_text:${config.title.font}_${config.title.size}_bold:${encodedTitle},co_rgb:${config.title.color},g_center,y_${config.title.offsetY}`;
+  const titleTransformation = `l_text:${config.title.font}_${config.title.size}_bold:${encodedTitle},co_rgb:${config.title.color},g_center,w_${config.title.width},c_fit,y_${config.title.offsetY}`;
   transformations.push(titleTransformation);
 
-  // Subtitle transformation (if it exists)
+  // Transformação do subtítulo com largura e ajuste
   if (subtitle) {
     const encodedSubtitle = encodeText(subtitle);
-    const subtitleTransformation = `l_text:${config.subtitle.font}_${config.subtitle.size}:${encodedSubtitle},co_rgb:${config.subtitle.color},g_center,y_${config.subtitle.offsetY}`;
+    const subtitleTransformation = `l_text:${config.subtitle.font}_${config.subtitle.size}:${encodedSubtitle},co_rgb:${config.subtitle.color},g_center,w_${config.subtitle.width},c_fit,y_${config.subtitle.offsetY}`;
     transformations.push(subtitleTransformation);
   }
 
