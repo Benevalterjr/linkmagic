@@ -89,9 +89,9 @@ serve(async (req) => {
       console.error('Error fetching link or link not found:', error);
       return new Response(
         `<html><head><title>Not Found</title><meta http-equiv="refresh" content="0;url=${siteUrl}/404"></head><body>Redirecting...</body></html>`,
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
-          status: 404 
+          status: 404
         }
       );
     }
@@ -103,7 +103,7 @@ serve(async (req) => {
       imageUrl: link.og_image_url,
       destinationUrl: link.destination_url,
     });
-    
+
     const headers = new Headers(corsHeaders);
     headers.set('Content-Type', 'text/html; charset=utf-8');
 

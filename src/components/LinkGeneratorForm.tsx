@@ -55,8 +55,9 @@ export function LinkGeneratorForm({ onLinkCreated }: LinkGeneratorFormProps) {
       resetForm();
       onLinkCreated();
 
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Ocorreu um erro ao gerar o link.";
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }

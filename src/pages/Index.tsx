@@ -5,7 +5,7 @@ import { Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, LogOut } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { LinkList } from "@/components/LinkList";
 import { Link } from "@/types";
 
@@ -18,7 +18,7 @@ const Index = () => {
     await supabase.auth.signOut();
   };
 
-  const fetchLinks = async () => {
+  const fetchLinks = useCallback(async () => {
     if (!session) return;
     setLinksLoading(true);
     try {
@@ -29,9 +29,18 @@ const Index = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      
+
       if (data) {
-        const mappedLinks: Link[] = data.map((link: any) => ({
+        const mappedLinks: Link[] = data.map((link: {
+          id: string;
+          title: string;
+          subtitle: string | null;
+          destination_url: string;
+          og_image_url: string;
+          created_at: string;
+          template: string;
+          product_image_url: string;
+        }) => ({
           id: link.id,
           title: link.title,
           subtitle: link.subtitle,
@@ -50,13 +59,13 @@ const Index = () => {
     } finally {
       setLinksLoading(false);
     }
-  };
+  }, [session]);
 
   useEffect(() => {
     if (session) {
       fetchLinks();
     }
-  }, [session]);
+  }, [session, fetchLinks]);
 
   if (loading) {
     return (
@@ -83,11 +92,11 @@ const Index = () => {
       </header>
       <main className="w-full flex-grow flex flex-col items-center p-4 sm:p-6 md:p-8 space-y-12">
         <div className="w-full max-w-4xl text-left">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Gerador de Links</h2>
-            <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">Crie prévias de links otimizadas para conversão.</p>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Gerador de Links</h2>
+          <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">Crie prévias de links otimizadas para conversão.</p>
         </div>
         <LinkGeneratorForm onLinkCreated={fetchLinks} />
-        
+
         <div className="w-full max-w-4xl">
           {linksLoading ? (
             <div className="flex justify-center py-12">

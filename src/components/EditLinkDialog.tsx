@@ -66,8 +66,9 @@ export function EditLinkDialog({ link, open, onOpenChange, onSuccess }: EditLink
       onSuccess();
       onOpenChange(false);
 
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Ocorreu um erro ao atualizar o link.";
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }

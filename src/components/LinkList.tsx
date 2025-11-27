@@ -48,8 +48,9 @@ export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
       toast.success("Link deletado com sucesso!");
       onLinksChanged();
       setDeletingLink(null);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Ocorreu um erro ao deletar o link.";
+      toast.error(message);
     } finally {
       setIsDeleting(false);
     }
@@ -96,7 +97,7 @@ export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
                       Criado em: {new Date(link.createdAt).toLocaleDateString()}
                     </p>
                     <div className="flex items-center gap-2">
-                       <Button variant="outline" size="sm" onClick={() => setEditingLink(link)}>
+                      <Button variant="outline" size="sm" onClick={() => setEditingLink(link)}>
                         <Edit className="h-4 w-4 mr-2" />
                         Editar
                       </Button>

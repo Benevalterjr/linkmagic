@@ -2,10 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/l/:linkId",
-      "destination": "https://jreslarzsdvdpcxcruao.supabase.co/functions/v1/link-resolver?linkId=:linkId"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

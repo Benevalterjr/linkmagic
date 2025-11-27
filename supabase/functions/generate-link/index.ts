@@ -20,7 +20,7 @@ function generateCloudinaryUrl(productImageUrl: string) {
   const BASE_HEIGHT = 630;
 
   const base = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/fetch`;
-  
+
   // Apenas redimensiona a imagem para preencher o espaço, sem adicionar texto.
   const transformations = `w_${BASE_WIDTH},h_${BASE_HEIGHT},c_fill`;
 
