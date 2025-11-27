@@ -7,6 +7,11 @@ export default defineConfig(() => ({
   server: {
     host: "::",
     port: 8080,
+    // Allow connections from ngrok
+    allowedHosts: [
+        '.ngrok.io',
+        '.ngrok-free.app'
+    ]
   },
   plugins: [dyadComponentTagger(), react()],
   resolve: {
