@@ -19,7 +19,7 @@ interface Link {
   id: string;
   title: string;
   subtitle: string;
-  destination_url: string;
+  destinationUrl: string;
   template: string;
 }
 
@@ -41,7 +41,7 @@ export function EditLinkDialog({ link, open, onOpenChange, onSuccess }: EditLink
     if (link) {
       setTitle(link.title || "");
       setSubtitle(link.subtitle || "");
-      setDestinationUrl(link.destination_url || "");
+      setDestinationUrl(link.destinationUrl || "");
       setSelectedTemplate(link.template || "template1");
     }
   }, [link]);

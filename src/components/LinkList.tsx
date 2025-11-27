@@ -20,9 +20,9 @@ interface Link {
   id: string;
   title: string;
   subtitle: string;
-  destination_url: string;
-  og_image_url: string;
-  created_at: string;
+  destinationUrl: string;
+  ogImageUrl: string;
+  createdAt: string;
   template: string;
 }
 
@@ -81,7 +81,7 @@ export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
           <Card key={link.id} className="overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-3">
               <div className="md:col-span-1 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                <img src={link.og_image_url} alt={link.title} className="w-full h-full object-cover" />
+                <img src={link.ogImageUrl} alt={link.title} className="w-full h-full object-cover" />
               </div>
               <div className="md:col-span-2">
                 <CardHeader>
@@ -91,18 +91,18 @@ export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
                   <div className="text-sm text-gray-500 dark:text-gray-400">
                     <strong>Destino:</strong>
                     <a
-                      href={link.destination_url}
+                      href={link.destinationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ml-1 hover:underline block truncate"
-                      title={link.destination_url}
+                      title={link.destinationUrl}
                     >
-                      {link.destination_url}
+                      {link.destinationUrl}
                     </a>
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-gray-400 dark:text-gray-500">
-                      Criado em: {new Date(link.created_at).toLocaleDateString()}
+                      Criado em: {new Date(link.createdAt).toLocaleDateString()}
                     </p>
                     <div className="flex items-center gap-2">
                        <Button variant="outline" size="sm" onClick={() => setEditingLink(link)}>

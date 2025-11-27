@@ -12,9 +12,9 @@ interface Link {
   id: string;
   title: string;
   subtitle: string;
-  destination_url: string;
-  og_image_url: string;
-  created_at: string;
+  destinationUrl: string;
+  ogImageUrl: string;
+  createdAt: string;
   template: string;
 }
 
@@ -38,7 +38,17 @@ const Index = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setLinks(data || []);
+      // Supabase client converts snake_case to camelCase
+      const formattedData = data?.map(item => ({
+        id: item.id,
+        title: item.title,
+        subtitle: item.subtitle,
+        destinationUrl: item.destination_url,
+        ogImageUrl: item.og_image_url,
+        createdAt: item.created_at,
+        template: item.template,
+      })) || [];
+      setLinks(formattedData);
     } catch (error) {
       console.error("Error fetching links:", error);
     } finally {
