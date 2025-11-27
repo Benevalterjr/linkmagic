@@ -11,7 +11,17 @@ export default defineConfig(() => ({
     allowedHosts: [
         '.ngrok.io',
         '.ngrok-free.app'
-    ]
+    ],
+    proxy: {
+      '/l': {
+        target: 'https://jreslarzsdvdpcxcruao.supabase.co/functions/v1',
+        changeOrigin: true,
+        rewrite: (path) => {
+          const linkId = path.replace('/l/', '');
+          return `/link-resolver?linkId=${linkId}`;
+        },
+      },
+    }
   },
   plugins: [dyadComponentTagger(), react()],
   resolve: {
