@@ -15,7 +15,7 @@ const Index = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -26,22 +26,24 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <header className="w-full max-w-5xl mx-auto flex justify-between items-center p-4 sm:p-6">
-        <h1 className="text-xl font-bold text-gray-800 dark:text-gray-200">Link Mágico</h1>
-        <Button variant="ghost" size="sm" onClick={handleSignOut}>
-          <LogOut className="h-4 w-4 mr-2" />
-          Sair
-        </Button>
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex flex-col">
+      <header className="w-full bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div className="max-w-7xl mx-auto flex justify-between items-center p-4">
+          <h1 className="text-xl font-bold text-gray-800 dark:text-gray-200">Link Mágico</h1>
+          <Button variant="ghost" size="sm" onClick={handleSignOut}>
+            <LogOut className="h-4 w-4 mr-2" />
+            Sair
+          </Button>
+        </div>
       </header>
-      <main className="w-full flex-grow flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-2xl text-center mb-8">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Crie Links de WhatsApp Vendedores</h2>
-            <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">Transforme URLs comuns em prévias atraentes e otimizadas para conversão com apenas alguns cliques.</p>
+      <main className="w-full flex-grow flex flex-col items-center p-4 sm:p-6 md:p-8">
+        <div className="w-full max-w-4xl text-left mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Gerador de Links</h2>
+            <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">Crie prévias de links otimizadas para conversão.</p>
         </div>
         <LinkGeneratorForm />
       </main>
-      <footer className="w-full">
+      <footer className="w-full mt-8">
         <MadeWithDyad />
       </footer>
     </div>
