@@ -9,15 +9,11 @@ const corsHeaders = {
 };
 
 const CLOUDINARY_CLOUD_NAME = 'dm7142snq';
-const CLOUDINARY_BASE_URL = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 
-// Função robusta para gerar a URL da imagem no Cloudinary
 function generateCloudinaryUrl(title: string, subtitle: string | undefined, productImageUrl: string, destinationUrl: string) {
-  const BASE_WIDTH = 1200;
   const BASE_HEIGHT = 630;
-  const IMAGE_WIDTH = 600;
-  const PADDING = 60;
-  const TEXT_WIDTH = BASE_WIDTH - IMAGE_WIDTH - PADDING;
+  const TEXT_BOX_WIDTH = 520;
+  const PADDING = 40;
 
   const encodeText = (text: string) => {
     return encodeURIComponent(text)
@@ -25,48 +21,40 @@ function generateCloudinaryUrl(title: string, subtitle: string | undefined, prod
       .replace(/%2F/g, '%252F');
   };
 
-  const encodeUrlForFetch = (url: string) => {
-    try {
-      return btoa(url);
-    } catch (e) {
-      console.error("Error encoding URL for fetch:", e);
-      return "";
-    }
-  };
-
-  const transformations = [];
-
-  // 1. Base da imagem (canvas branco)
-  transformations.push(`w_${BASE_WIDTH},h_${BASE_HEIGHT},c_fill,b_rgb:FFFFFF`);
-
-  // 2. Imagem do produto à esquerda
-  const encodedProductImageUrl = encodeUrlForFetch(productImageUrl);
-  if (encodedProductImageUrl) {
-    transformations.push(`l_fetch:${encodedProductImageUrl}/w_${IMAGE_WIDTH},h_${BASE_HEIGHT},c_fill,g_west`);
-  }
-
-  // 3. Título à direita
   const encodedTitle = encodeText(title);
-  transformations.push(`l_text:Arial_65_bold:${encodedTitle},co_rgb:000000,w_${TEXT_WIDTH},c_fit,g_east,x_${PADDING}`);
+  const encodedSubtitle = subtitle ? encodeText(subtitle) : null;
 
-  // 4. Subtítulo (se existir)
-  if (subtitle) {
-    const encodedSubtitle = encodeText(subtitle);
-    transformations.push(`l_text:Arial_45:${encodedSubtitle},co_rgb:555555,w_${TEXT_WIDTH},c_fit,g_east,x_${PADDING},y_100`);
-  }
-  
-  // 5. Domínio do site no canto inferior direito
+  let domain = "";
   try {
-    const domain = new URL(destinationUrl).hostname.replace('www.', '');
-    const encodedDomain = encodeText(domain);
-    transformations.push(`l_text:Arial_30:${encodedDomain},co_rgb:888888,g_south_east,x_${PADDING},y_${PADDING}`);
-  } catch (e) {
-    // Ignora se a URL de destino for inválida
-  }
+    domain = new URL(destinationUrl).hostname.replace("www.", "");
+  } catch (_) {}
 
-  const transformationString = transformations.join('/');
-  // FIX: Use sample.jpg as the base image, which is guaranteed to exist.
-  return `${CLOUDINARY_BASE_URL}/${transformationString}/v1/sample.jpg`;
+  const encodedDomain = encodeText(domain);
+
+  // Imagem remota vira o fundo principal via /image/fetch
+  const base = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/fetch`;
+
+  const transformations = [
+    // Redimensiona imagem original como metade da tela à esquerda
+    `w_600,h_${BASE_HEIGHT},c_fill,g_west`,
+
+    // Título
+    `l_text:Arial_65_bold:${encodedTitle},co_rgb:000000,w_${TEXT_BOX_WIDTH},c_fit,g_east,x_${PADDING}`,
+
+    // Subtítulo (se tiver)
+    subtitle
+      ? `l_text:Arial_45:${encodedSubtitle},co_rgb:555555,w_${TEXT_BOX_WIDTH},c_fit,g_east,x_${PADDING},y_100`
+      : "",
+
+    // Domínio no canto inferior direito
+    domain
+      ? `l_text:Arial_30:${encodedDomain},co_rgb:888888,g_south_east,x_${PADDING},y_${PADDING}`
+      : ""
+  ]
+    .filter(Boolean)
+    .join("/");
+
+  return `${base}/${transformations}/${productImageUrl}`;
 }
 
 
