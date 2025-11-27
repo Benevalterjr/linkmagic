@@ -75,7 +75,7 @@ serve(async (req) => {
       });
     }
 
-    const { title, subtitle, destinationUrl, template } = await req.json();
+    const { linkId, title, subtitle, destinationUrl, template } = await req.json();
     if (!title || !destinationUrl || !template) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
         status: 400,
@@ -93,25 +93,45 @@ serve(async (req) => {
 
     const ogImageUrl = generateCloudinaryUrl(config.publicId, title, subtitle, config);
 
-    const { data: newLink, error } = await supabaseClient
-      .from('links')
-      .insert({
-        user_id: user.id,
-        title,
-        subtitle,
-        destination_url: destinationUrl,
-        template,
-        og_image_url: ogImageUrl,
-      })
-      .select()
-      .single();
+    let data, error;
+
+    if (linkId) {
+      // Update existing link
+      ({ data, error } = await supabaseClient
+        .from('links')
+        .update({
+          title,
+          subtitle,
+          destination_url: destinationUrl,
+          template,
+          og_image_url: ogImageUrl,
+        })
+        .eq('id', linkId)
+        .eq('user_id', user.id) // Security check
+        .select()
+        .single());
+    } else {
+      // Insert new link
+      ({ data, error } = await supabaseClient
+        .from('links')
+        .insert({
+          user_id: user.id,
+          title,
+          subtitle,
+          destination_url: destinationUrl,
+          template,
+          og_image_url: ogImageUrl,
+        })
+        .select()
+        .single());
+    }
 
     if (error) {
-      console.error('Supabase insert error:', error);
+      console.error('Supabase error:', error);
       throw error;
     }
 
-    return new Response(JSON.stringify(newLink), {
+    return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     });

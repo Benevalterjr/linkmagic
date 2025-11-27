@@ -11,9 +11,11 @@ import { LinkList } from "@/components/LinkList";
 interface Link {
   id: string;
   title: string;
+  subtitle: string;
   destination_url: string;
   og_image_url: string;
   created_at: string;
+  template: string;
 }
 
 const Index = () => {
@@ -86,7 +88,7 @@ const Index = () => {
               <Loader2 className="h-8 w-8 animate-spin" />
             </div>
           ) : (
-            <LinkList links={links} />
+            <LinkList links={links} onLinksChanged={fetchLinks} />
           )}
         </div>
       </main>

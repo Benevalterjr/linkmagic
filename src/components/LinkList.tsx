@@ -1,21 +1,28 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Copy } from "lucide-react";
+import { Copy, Edit } from "lucide-react";
 import { toast } from "sonner";
+import { EditLinkDialog } from "./EditLinkDialog";
 
 interface Link {
   id: string;
   title: string;
+  subtitle: string;
   destination_url: string;
   og_image_url: string;
   created_at: string;
+  template: string;
 }
 
 interface LinkListProps {
   links: Link[];
+  onLinksChanged: () => void;
 }
 
-export const LinkList = ({ links }: LinkListProps) => {
+export const LinkList = ({ links, onLinksChanged }: LinkListProps) => {
+  const [editingLink, setEditingLink] = useState<Link | null>(null);
+
   if (links.length === 0) {
     return (
       <div className="w-full max-w-4xl text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow-md">
@@ -32,45 +39,63 @@ export const LinkList = ({ links }: LinkListProps) => {
   };
 
   return (
-    <div className="w-full max-w-4xl space-y-6">
-      <h3 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Seus Links Mágicos</h3>
-      {links.map((link) => (
-        <Card key={link.id} className="overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-3">
-            <div className="md:col-span-1 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-              <img src={link.og_image_url} alt={link.title} className="w-full h-full object-cover" />
+    <>
+      <div className="w-full max-w-4xl space-y-6">
+        <h3 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Seus Links Mágicos</h3>
+        {links.map((link) => (
+          <Card key={link.id} className="overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-3">
+              <div className="md:col-span-1 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                <img src={link.og_image_url} alt={link.title} className="w-full h-full object-cover" />
+              </div>
+              <div className="md:col-span-2">
+                <CardHeader>
+                  <CardTitle className="text-xl">{link.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="text-sm text-gray-500 dark:text-gray-400">
+                    <strong>Destino:</strong>
+                    <a
+                      href={link.destination_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-1 hover:underline block truncate"
+                      title={link.destination_url}
+                    >
+                      {link.destination_url}
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                      Criado em: {new Date(link.created_at).toLocaleDateString()}
+                    </p>
+                    <div className="flex items-center gap-2">
+                       <Button variant="outline" size="sm" onClick={() => setEditingLink(link)}>
+                        <Edit className="h-4 w-4 mr-2" />
+                        Editar
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleCopy(link.id)}>
+                        <Copy className="h-4 w-4 mr-2" />
+                        Copiar Link
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </div>
             </div>
-            <div className="md:col-span-2">
-              <CardHeader>
-                <CardTitle className="text-xl">{link.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-sm text-gray-500 dark:text-gray-400">
-                  <strong>Destino:</strong>
-                  <a
-                    href={link.destination_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ml-1 hover:underline block truncate"
-                    title={link.destination_url}
-                  >
-                    {link.destination_url}
-                  </a>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs text-gray-400 dark:text-gray-500">
-                    Criado em: {new Date(link.created_at).toLocaleDateString()}
-                  </p>
-                  <Button variant="outline" size="sm" onClick={() => handleCopy(link.id)}>
-                    <Copy className="h-4 w-4 mr-2" />
-                    Copiar Link
-                  </Button>
-                </div>
-              </CardContent>
-            </div>
-          </div>
-        </Card>
-      ))}
-    </div>
+          </Card>
+        ))}
+      </div>
+      <EditLinkDialog
+        link={editingLink}
+        open={!!editingLink}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setEditingLink(null);
+          }
+        }}
+        onSuccess={onLinksChanged}
+      />
+    </>
   );
 };
