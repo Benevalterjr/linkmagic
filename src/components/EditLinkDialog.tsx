@@ -13,15 +13,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-
-interface Link {
-  id: string;
-  title: string;
-  subtitle: string;
-  destinationUrl: string;
-  template: string;
-  productImageUrl?: string;
-}
+import { Link } from "@/types";
 
 interface EditLinkDialogProps {
   link: Link | null;

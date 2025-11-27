@@ -15,17 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
-
-interface Link {
-  id: string;
-  title: string;
-  subtitle: string;
-  destinationUrl: string;
-  ogImageUrl: string;
-  createdAt: string;
-  template: string;
-  productImageUrl: string;
-}
+import { Link } from "@/types";
 
 interface LinkListProps {
   links: Link[];

@@ -7,17 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Loader2, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LinkList } from "@/components/LinkList";
-
-interface Link {
-  id: string;
-  title: string;
-  subtitle: string;
-  destinationUrl: string;
-  ogImageUrl: string;
-  createdAt: string;
-  template: string;
-  productImageUrl: string;
-}
+import { Link } from "@/types";
 
 const Index = () => {
   const { session, loading } = useSession();
@@ -41,7 +31,7 @@ const Index = () => {
       if (error) throw error;
       
       if (data) {
-        const mappedLinks = data.map((link: any) => ({
+        const mappedLinks: Link[] = data.map((link: any) => ({
           id: link.id,
           title: link.title,
           subtitle: link.subtitle,
