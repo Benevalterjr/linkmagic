@@ -30,12 +30,17 @@ const TEMPLATE_CONFIG = {
   }
 };
 
-// Helper atualizado para construir a URL com quebra de linha
+// Helper de codificação de URL robusto para Cloudinary
 function generateCloudinaryUrl(publicId: string, title: string, subtitle: string | undefined, config: any) {
   const transformations = [];
 
   const encodeText = (text: string) => {
-    return encodeURIComponent(text).replace(/,/g, '%252C').replace(/\//g, '%252F');
+    // Primeiro, codifica o texto para URL (trata espaços, acentos, etc.).
+    // Depois, faz uma codificação dupla em vírgulas e barras para que o Cloudinary
+    // não os confunda com separadores de parâmetros.
+    return encodeURIComponent(text)
+      .replace(/%2C/g, '%252C') // Codificação dupla de vírgulas
+      .replace(/%2F/g, '%252F'); // Codificação dupla de barras
   }
 
   // Transformação do título com largura e ajuste
@@ -91,7 +96,8 @@ serve(async (req) => {
       });
     }
 
-    const ogImageUrl = generateCloudinaryUrl(config.publicId, title, subtitle, config);
+    // Usando .trim() para remover espaços em branco extras no início ou fim
+    const ogImageUrl = generateCloudinaryUrl(config.publicId, title.trim(), subtitle?.trim(), config);
 
     let data, error;
 
