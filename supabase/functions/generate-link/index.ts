@@ -27,7 +27,6 @@ function generateCloudinaryUrl(title: string, subtitle: string | undefined, prod
 
   const encodeUrlForFetch = (url: string) => {
     try {
-      // FIX: Use standard Base64 encoding, which Cloudinary expects.
       return btoa(url);
     } catch (e) {
       console.error("Error encoding URL for fetch:", e);
@@ -66,7 +65,8 @@ function generateCloudinaryUrl(title: string, subtitle: string | undefined, prod
   }
 
   const transformationString = transformations.join('/');
-  return `${CLOUDINARY_BASE_URL}/${transformationString}/v1/blank.png`;
+  // FIX: Use sample.jpg as the base image, which is guaranteed to exist.
+  return `${CLOUDINARY_BASE_URL}/${transformationString}/v1/sample.jpg`;
 }
 
 
