@@ -10,7 +10,11 @@ import { Loader2, Wand2 } from "lucide-react";
 import { FormSection } from "./FormSection";
 import { supabase } from "@/integrations/supabase/client";
 
-export function LinkGeneratorForm() {
+interface LinkGeneratorFormProps {
+  onLinkCreated: () => void;
+}
+
+export function LinkGeneratorForm({ onLinkCreated }: LinkGeneratorFormProps) {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [destinationUrl, setDestinationUrl] = useState("");
@@ -49,6 +53,7 @@ export function LinkGeneratorForm() {
       console.log("Link gerado:", data);
       toast.success("Link mágico gerado com sucesso!");
       resetForm();
+      onLinkCreated();
 
     } catch (error: any) {
       toast.error(error.message);

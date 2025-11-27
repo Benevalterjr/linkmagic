@@ -5,13 +5,50 @@ import { Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { LinkList } from "@/components/LinkList";
+
+interface Link {
+  id: string;
+  title: string;
+  destination_url: string;
+  og_image_url: string;
+  created_at: string;
+}
 
 const Index = () => {
   const { session, loading } = useSession();
+  const [links, setLinks] = useState<Link[]>([]);
+  const [linksLoading, setLinksLoading] = useState(true);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
   };
+
+  const fetchLinks = async () => {
+    if (!session) return;
+    setLinksLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('links')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setLinks(data || []);
+    } catch (error) {
+      console.error("Error fetching links:", error);
+    } finally {
+      setLinksLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (session) {
+      fetchLinks();
+    }
+  }, [session]);
 
   if (loading) {
     return (
@@ -36,12 +73,22 @@ const Index = () => {
           </Button>
         </div>
       </header>
-      <main className="w-full flex-grow flex flex-col items-center p-4 sm:p-6 md:p-8">
-        <div className="w-full max-w-4xl text-left mb-8">
+      <main className="w-full flex-grow flex flex-col items-center p-4 sm:p-6 md:p-8 space-y-12">
+        <div className="w-full max-w-4xl text-left">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Gerador de Links</h2>
             <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">Crie prévias de links otimizadas para conversão.</p>
         </div>
-        <LinkGeneratorForm />
+        <LinkGeneratorForm onLinkCreated={fetchLinks} />
+        
+        <div className="w-full max-w-4xl">
+          {linksLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : (
+            <LinkList links={links} />
+          )}
+        </div>
       </main>
       <footer className="w-full mt-8">
         <MadeWithDyad />

@@ -1,0 +1,67 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Copy } from "lucide-react";
+import { toast } from "sonner";
+
+interface Link {
+  id: string;
+  title: string;
+  destination_url: string;
+  og_image_url: string;
+  created_at: string;
+}
+
+interface LinkListProps {
+  links: Link[];
+}
+
+export const LinkList = ({ links }: LinkListProps) => {
+  if (links.length === 0) {
+    return (
+      <div className="w-full max-w-4xl text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+        <p className="text-gray-500 dark:text-gray-400">Você ainda não criou nenhum link.</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500">Preencha o formulário acima para começar!</p>
+      </div>
+    );
+  }
+
+  const handleCopy = (linkId: string) => {
+    const magicLink = `${window.location.origin}/l/${linkId}`;
+    navigator.clipboard.writeText(magicLink);
+    toast.success("Link copiado para a área de transferência!");
+  };
+
+  return (
+    <div className="w-full max-w-4xl space-y-6">
+      <h3 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Seus Links Mágicos</h3>
+      {links.map((link) => (
+        <Card key={link.id} className="overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-3">
+            <div className="md:col-span-1 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+              <img src={link.og_image_url} alt={link.title} className="w-full h-full object-cover" />
+            </div>
+            <div className="md:col-span-2">
+              <CardHeader>
+                <CardTitle className="text-xl">{link.title}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-gray-500 dark:text-gray-400 break-all">
+                  <strong>Destino:</strong> {link.destination_url}
+                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-gray-400 dark:text-gray-500">
+                    Criado em: {new Date(link.created_at).toLocaleDateString()}
+                  </p>
+                  <Button variant="outline" size="sm" onClick={() => handleCopy(link.id)}>
+                    <Copy className="h-4 w-4 mr-2" />
+                    Copiar Link
+                  </Button>
+                </div>
+              </CardContent>
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+};
