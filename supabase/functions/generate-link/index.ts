@@ -10,49 +10,19 @@ const corsHeaders = {
 
 const CLOUDINARY_CLOUD_NAME = 'dm7142snq';
 
-function generateCloudinaryUrl(title: string, subtitle: string | undefined, productImageUrl: string, destinationUrl: string) {
+/**
+ * Gera uma URL do Cloudinary que redimensiona a imagem do produto para as dimensões de OG.
+ * @param {string} productImageUrl - A URL da imagem original do produto.
+ * @returns {string} A URL da imagem processada pelo Cloudinary.
+ */
+function generateCloudinaryUrl(productImageUrl: string) {
+  const BASE_WIDTH = 1200;
   const BASE_HEIGHT = 630;
-  const TEXT_BOX_WIDTH = 520;
-  const PADDING = 40;
 
-  const encodeText = (text: string) => {
-    return encodeURIComponent(text)
-      .replace(/%2C/g, '%252C')
-      .replace(/%2F/g, '%252F');
-  };
-
-  const encodedTitle = encodeText(title);
-  const encodedSubtitle = subtitle ? encodeText(subtitle) : null;
-
-  let domain = "";
-  try {
-    domain = new URL(destinationUrl).hostname.replace("www.", "");
-  } catch (_) {}
-
-  const encodedDomain = encodeText(domain);
-
-  // Imagem remota vira o fundo principal via /image/fetch
   const base = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/fetch`;
-
-  const transformations = [
-    // Redimensiona imagem original como metade da tela à esquerda
-    `w_600,h_${BASE_HEIGHT},c_fill,g_west`,
-
-    // Título
-    `l_text:Arial_65_bold:${encodedTitle},co_rgb:000000,w_${TEXT_BOX_WIDTH},c_fit,g_east,x_${PADDING}`,
-
-    // Subtítulo (se tiver)
-    subtitle
-      ? `l_text:Arial_45:${encodedSubtitle},co_rgb:555555,w_${TEXT_BOX_WIDTH},c_fit,g_east,x_${PADDING},y_100`
-      : "",
-
-    // Domínio no canto inferior direito
-    domain
-      ? `l_text:Arial_30:${encodedDomain},co_rgb:888888,g_south_east,x_${PADDING},y_${PADDING}`
-      : ""
-  ]
-    .filter(Boolean)
-    .join("/");
+  
+  // Apenas redimensiona a imagem para preencher o espaço, sem adicionar texto.
+  const transformations = `w_${BASE_WIDTH},h_${BASE_HEIGHT},c_fill`;
 
   return `${base}/${transformations}/${productImageUrl}`;
 }
@@ -86,7 +56,7 @@ serve(async (req) => {
       });
     }
 
-    const ogImageUrl = generateCloudinaryUrl(title.trim(), subtitle?.trim(), productImageUrl, destinationUrl);
+    const ogImageUrl = generateCloudinaryUrl(productImageUrl);
 
     let data, error;
 
