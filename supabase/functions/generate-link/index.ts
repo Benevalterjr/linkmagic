@@ -27,7 +27,8 @@ function generateCloudinaryUrl(title: string, subtitle: string | undefined, prod
 
   const encodeUrlForFetch = (url: string) => {
     try {
-      return btoa(url).replace(/\+/g, '-').replace(/\//g, '_');
+      // FIX: Use standard Base64 encoding, which Cloudinary expects.
+      return btoa(url);
     } catch (e) {
       console.error("Error encoding URL for fetch:", e);
       return "";
