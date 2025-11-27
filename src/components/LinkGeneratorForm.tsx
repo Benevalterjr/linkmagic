@@ -8,6 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Loader2, Wand2 } from "lucide-react";
 import { FormSection } from "./FormSection";
+import { supabase } from "@/integrations/supabase/client";
 
 export function LinkGeneratorForm() {
   const [title, setTitle] = useState("");
@@ -16,23 +17,44 @@ export function LinkGeneratorForm() {
   const [selectedTemplate, setSelectedTemplate] = useState("template1");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const resetForm = () => {
+    setTitle("");
+    setSubtitle("");
+    setDestinationUrl("");
+    setSelectedTemplate("template1");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !destinationUrl) {
       toast.error("Por favor, preencha o título e a URL de destino.");
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
-      console.log({
-        title,
-        subtitle,
-        destinationUrl,
-        selectedTemplate,
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-link', {
+        body: {
+          title,
+          subtitle,
+          destinationUrl,
+          template: selectedTemplate,
+        },
       });
-      toast.success("Link gerado com sucesso! (Simulação)");
+
+      if (error) {
+        throw new Error(error.message || "Ocorreu um erro ao gerar o link.");
+      }
+
+      console.log("Link gerado:", data);
+      toast.success("Link mágico gerado com sucesso!");
+      resetForm();
+
+    } catch (error: any) {
+      toast.error(error.message);
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   return (
