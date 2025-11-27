@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Loader2, Wand2 } from "lucide-react";
 import { FormSection } from "./FormSection";
@@ -18,20 +17,20 @@ export function LinkGeneratorForm({ onLinkCreated }: LinkGeneratorFormProps) {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [destinationUrl, setDestinationUrl] = useState("");
-  const [selectedTemplate, setSelectedTemplate] = useState("template1");
+  const [productImageUrl, setProductImageUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const resetForm = () => {
     setTitle("");
     setSubtitle("");
     setDestinationUrl("");
-    setSelectedTemplate("template1");
+    setProductImageUrl("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !destinationUrl) {
-      toast.error("Por favor, preencha o título e a URL de destino.");
+    if (!title || !destinationUrl || !productImageUrl) {
+      toast.error("Por favor, preencha o título, a URL de destino e a URL da imagem.");
       return;
     }
     setIsLoading(true);
@@ -42,7 +41,8 @@ export function LinkGeneratorForm({ onLinkCreated }: LinkGeneratorFormProps) {
           title,
           subtitle,
           destinationUrl,
-          template: selectedTemplate,
+          productImageUrl,
+          template: "default",
         },
       });
 
@@ -103,58 +103,20 @@ export function LinkGeneratorForm({ onLinkCreated }: LinkGeneratorFormProps) {
         </FormSection>
 
         <FormSection
-          title="Aparência"
-          description="Escolha o visual que mais combina com sua marca e oferta."
+          title="Imagem do Produto"
+          description="Forneça a URL da imagem principal do produto. Ela aparecerá na prévia."
         >
-          <RadioGroup
-            defaultValue="template1"
-            className="grid grid-cols-1 sm:grid-cols-3 gap-4"
-            onValueChange={setSelectedTemplate}
-            value={selectedTemplate}
-          >
-            {/* Template 1 */}
-            <div>
-              <RadioGroupItem value="template1" id="template1" className="peer sr-only" />
-              <Label
-                htmlFor="template1"
-                className="flex flex-col rounded-lg border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-              >
-                <div className="w-full h-24 bg-gray-200 rounded-md mb-2"></div>
-                <div className="space-y-1 text-left">
-                  <p className="text-sm font-bold truncate">Título da Oferta</p>
-                  <p className="text-xs text-gray-500 truncate">Subtítulo da oferta aqui...</p>
-                </div>
-              </Label>
-            </div>
-            {/* Template 2 */}
-            <div>
-              <RadioGroupItem value="template2" id="template2" className="peer sr-only" />
-              <Label
-                htmlFor="template2"
-                className="flex flex-col rounded-lg border-2 border-muted bg-gray-800 text-white p-3 hover:bg-gray-700 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-              >
-                <div className="w-full h-24 bg-gray-600 rounded-md mb-2"></div>
-                <div className="space-y-1 text-left">
-                  <p className="text-sm font-bold truncate">Título da Oferta</p>
-                  <p className="text-xs text-gray-300 truncate">Subtítulo da oferta aqui...</p>
-                </div>
-              </Label>
-            </div>
-            {/* Template 3 */}
-            <div>
-              <RadioGroupItem value="template3" id="template3" className="peer sr-only" />
-              <Label
-                htmlFor="template3"
-                className="flex flex-col rounded-lg border-2 border-muted bg-blue-50 p-3 hover:bg-blue-100 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-              >
-                <div className="w-full h-24 bg-blue-200 rounded-md mb-2"></div>
-                <div className="space-y-1 text-left">
-                  <p className="text-sm font-bold text-blue-900 truncate">Título da Oferta</p>
-                  <p className="text-xs text-blue-700 truncate">Subtítulo da oferta aqui...</p>
-                </div>
-              </Label>
-            </div>
-          </RadioGroup>
+          <div className="space-y-2">
+            <Label htmlFor="productImageUrl">URL da Imagem</Label>
+            <Input
+              id="productImageUrl"
+              type="url"
+              placeholder="https://seu-site.com/imagem-produto.jpg"
+              value={productImageUrl}
+              onChange={(e) => setProductImageUrl(e.target.value)}
+              required
+            />
+          </div>
         </FormSection>
       </div>
       <div className="bg-gray-50 dark:bg-gray-800/50 px-6 py-4 flex justify-end border-t border-gray-200 dark:border-gray-700">

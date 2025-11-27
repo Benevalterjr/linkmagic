@@ -10,7 +10,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +20,7 @@ interface Link {
   subtitle: string;
   destinationUrl: string;
   template: string;
+  productImageUrl?: string;
 }
 
 interface EditLinkDialogProps {
@@ -34,7 +34,7 @@ export function EditLinkDialog({ link, open, onOpenChange, onSuccess }: EditLink
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [destinationUrl, setDestinationUrl] = useState("");
-  const [selectedTemplate, setSelectedTemplate] = useState("template1");
+  const [productImageUrl, setProductImageUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -42,14 +42,14 @@ export function EditLinkDialog({ link, open, onOpenChange, onSuccess }: EditLink
       setTitle(link.title || "");
       setSubtitle(link.subtitle || "");
       setDestinationUrl(link.destinationUrl || "");
-      setSelectedTemplate(link.template || "template1");
+      setProductImageUrl(link.productImageUrl || "");
     }
   }, [link]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!link || !title || !destinationUrl) {
-      toast.error("Por favor, preencha o título e a URL de destino.");
+    if (!link || !title || !destinationUrl || !productImageUrl) {
+      toast.error("Por favor, preencha o título, a URL de destino e a URL da imagem.");
       return;
     }
     setIsLoading(true);
@@ -61,7 +61,8 @@ export function EditLinkDialog({ link, open, onOpenChange, onSuccess }: EditLink
           title,
           subtitle,
           destinationUrl,
-          template: selectedTemplate,
+          productImageUrl,
+          template: "default",
         },
       });
 
@@ -117,44 +118,15 @@ export function EditLinkDialog({ link, open, onOpenChange, onSuccess }: EditLink
               required
             />
           </div>
-          <div>
-            <Label>Aparência</Label>
-             <RadioGroup
-              value={selectedTemplate}
-              onValueChange={setSelectedTemplate}
-              className="grid grid-cols-3 gap-4 pt-2"
-            >
-              <div>
-                <RadioGroupItem value="template1" id="edit-template1" className="peer sr-only" />
-                <Label
-                  htmlFor="edit-template1"
-                  className="flex flex-col items-center justify-center rounded-lg border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-                >
-                  <div className="w-full h-12 bg-gray-200 rounded-md mb-1"></div>
-                  <span className="text-xs">Padrão</span>
-                </Label>
-              </div>
-              <div>
-                <RadioGroupItem value="template2" id="edit-template2" className="peer sr-only" />
-                <Label
-                  htmlFor="edit-template2"
-                  className="flex flex-col items-center justify-center rounded-lg border-2 border-muted bg-gray-800 text-white p-2 hover:bg-gray-700 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-                >
-                  <div className="w-full h-12 bg-gray-600 rounded-md mb-1"></div>
-                  <span className="text-xs">Escuro</span>
-                </Label>
-              </div>
-              <div>
-                <RadioGroupItem value="template3" id="edit-template3" className="peer sr-only" />
-                <Label
-                  htmlFor="edit-template3"
-                  className="flex flex-col items-center justify-center rounded-lg border-2 border-muted bg-blue-50 p-2 hover:bg-blue-100 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-                >
-                  <div className="w-full h-12 bg-blue-200 rounded-md mb-1"></div>
-                  <span className="text-xs text-blue-900">Azul</span>
-                </Label>
-              </div>
-            </RadioGroup>
+          <div className="space-y-2">
+            <Label htmlFor="edit-productImageUrl">URL da Imagem</Label>
+            <Input
+              id="edit-productImageUrl"
+              type="url"
+              value={productImageUrl}
+              onChange={(e) => setProductImageUrl(e.target.value)}
+              required
+            />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

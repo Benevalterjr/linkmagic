@@ -16,6 +16,7 @@ interface Link {
   ogImageUrl: string;
   createdAt: string;
   template: string;
+  productImageUrl: string;
 }
 
 const Index = () => {

@@ -11,52 +11,61 @@ const corsHeaders = {
 const CLOUDINARY_CLOUD_NAME = 'dm7142snq';
 const CLOUDINARY_BASE_URL = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 
-// Configuração de templates atualizada para melhor aparência
-const TEMPLATE_CONFIG = {
-  template1: {
-    publicId: 'Gemini_Generated_Image_pvjmrdpvjmrdpvjm_ql4na5',
-    title: { font: 'Arial', size: 80, color: 'FFFFFF', offsetY: -80, width: 1000 },
-    subtitle: { font: 'Arial', size: 50, color: 'EEEEEE', offsetY: 80, width: 800 },
-  },
-  template2: {
-    publicId: 'placeholder_template_2', // SUBSTITUIR
-    title: { font: 'Arial', size: 80, color: 'FFFFFF', offsetY: -80, width: 1000 },
-    subtitle: { font: 'Arial', size: 50, color: 'DDDDDD', offsetY: 80, width: 800 },
-  },
-  template3: {
-    publicId: 'placeholder_template_3', // SUBSTITUIR
-    title: { font: 'Arial', size: 80, color: '00008B', offsetY: -80, width: 1000 },
-    subtitle: { font: 'Arial', size: 50, color: '1E90FF', offsetY: 80, width: 800 },
-  }
-};
-
-// Helper de codificação de URL robusto para Cloudinary
-function generateCloudinaryUrl(publicId: string, title: string, subtitle: string | undefined, config: any) {
-  const transformations = [];
+// Função robusta para gerar a URL da imagem no Cloudinary
+function generateCloudinaryUrl(title: string, subtitle: string | undefined, productImageUrl: string, destinationUrl: string) {
+  const BASE_WIDTH = 1200;
+  const BASE_HEIGHT = 630;
+  const IMAGE_WIDTH = 600;
+  const PADDING = 60;
+  const TEXT_WIDTH = BASE_WIDTH - IMAGE_WIDTH - PADDING;
 
   const encodeText = (text: string) => {
-    // Primeiro, codifica o texto para URL (trata espaços, acentos, etc.).
-    // Depois, faz uma codificação dupla em vírgulas e barras para que o Cloudinary
-    // não os confunda com separadores de parâmetros.
     return encodeURIComponent(text)
-      .replace(/%2C/g, '%252C') // Codificação dupla de vírgulas
-      .replace(/%2F/g, '%252F'); // Codificação dupla de barras
+      .replace(/%2C/g, '%252C')
+      .replace(/%2F/g, '%252F');
+  };
+
+  const encodeUrlForFetch = (url: string) => {
+    try {
+      return btoa(url).replace(/\+/g, '-').replace(/\//g, '_');
+    } catch (e) {
+      console.error("Error encoding URL for fetch:", e);
+      return "";
+    }
+  };
+
+  const transformations = [];
+
+  // 1. Base da imagem (canvas branco)
+  transformations.push(`w_${BASE_WIDTH},h_${BASE_HEIGHT},c_fill,b_rgb:FFFFFF`);
+
+  // 2. Imagem do produto à esquerda
+  const encodedProductImageUrl = encodeUrlForFetch(productImageUrl);
+  if (encodedProductImageUrl) {
+    transformations.push(`l_fetch:${encodedProductImageUrl}/w_${IMAGE_WIDTH},h_${BASE_HEIGHT},c_fill,g_west`);
   }
 
-  // Transformação do título com largura e ajuste
+  // 3. Título à direita
   const encodedTitle = encodeText(title);
-  const titleTransformation = `l_text:${config.title.font}_${config.title.size}_bold:${encodedTitle},co_rgb:${config.title.color},g_center,w_${config.title.width},c_fit,y_${config.title.offsetY}`;
-  transformations.push(titleTransformation);
+  transformations.push(`l_text:Arial_65_bold:${encodedTitle},co_rgb:000000,w_${TEXT_WIDTH},c_fit,g_east,x_${PADDING}`);
 
-  // Transformação do subtítulo com largura e ajuste
+  // 4. Subtítulo (se existir)
   if (subtitle) {
     const encodedSubtitle = encodeText(subtitle);
-    const subtitleTransformation = `l_text:${config.subtitle.font}_${config.subtitle.size}:${encodedSubtitle},co_rgb:${config.subtitle.color},g_center,w_${config.subtitle.width},c_fit,y_${config.subtitle.offsetY}`;
-    transformations.push(subtitleTransformation);
+    transformations.push(`l_text:Arial_45:${encodedSubtitle},co_rgb:555555,w_${TEXT_WIDTH},c_fit,g_east,x_${PADDING},y_100`);
+  }
+  
+  // 5. Domínio do site no canto inferior direito
+  try {
+    const domain = new URL(destinationUrl).hostname.replace('www.', '');
+    const encodedDomain = encodeText(domain);
+    transformations.push(`l_text:Arial_30:${encodedDomain},co_rgb:888888,g_south_east,x_${PADDING},y_${PADDING}`);
+  } catch (e) {
+    // Ignora se a URL de destino for inválida
   }
 
   const transformationString = transformations.join('/');
-  return `${CLOUDINARY_BASE_URL}/${transformationString}/${publicId}.png`;
+  return `${CLOUDINARY_BASE_URL}/${transformationString}/v1/blank.png`;
 }
 
 
@@ -80,44 +89,36 @@ serve(async (req) => {
       });
     }
 
-    const { linkId, title, subtitle, destinationUrl, template } = await req.json();
-    if (!title || !destinationUrl || !template) {
+    const { linkId, title, subtitle, destinationUrl, productImageUrl, template } = await req.json();
+    if (!title || !destinationUrl || !productImageUrl) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const config = TEMPLATE_CONFIG[template as keyof typeof TEMPLATE_CONFIG];
-    if (!config) {
-      return new Response(JSON.stringify({ error: 'Invalid template' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Usando .trim() para remover espaços em branco extras no início ou fim
-    const ogImageUrl = generateCloudinaryUrl(config.publicId, title.trim(), subtitle?.trim(), config);
+    const ogImageUrl = generateCloudinaryUrl(title.trim(), subtitle?.trim(), productImageUrl, destinationUrl);
 
     let data, error;
 
     if (linkId) {
-      // Update existing link
+      // Atualiza link existente
       ({ data, error } = await supabaseClient
         .from('links')
         .update({
           title,
           subtitle,
           destination_url: destinationUrl,
+          product_image_url: productImageUrl,
           template,
           og_image_url: ogImageUrl,
         })
         .eq('id', linkId)
-        .eq('user_id', user.id) // Security check
+        .eq('user_id', user.id)
         .select()
         .single());
     } else {
-      // Insert new link
+      // Insere novo link
       ({ data, error } = await supabaseClient
         .from('links')
         .insert({
@@ -125,6 +126,7 @@ serve(async (req) => {
           title,
           subtitle,
           destination_url: destinationUrl,
+          product_image_url: productImageUrl,
           template,
           og_image_url: ogImageUrl,
         })
