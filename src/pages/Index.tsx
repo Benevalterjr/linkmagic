@@ -40,9 +40,21 @@ const Index = () => {
 
       if (error) throw error;
       
-      // The Supabase client automatically converts snake_case to camelCase.
-      // We can use the data directly.
-      setLinks(data || []);
+      if (data) {
+        const mappedLinks = data.map((link: any) => ({
+          id: link.id,
+          title: link.title,
+          subtitle: link.subtitle,
+          destinationUrl: link.destination_url,
+          ogImageUrl: link.og_image_url,
+          createdAt: link.created_at,
+          template: link.template,
+          productImageUrl: link.product_image_url,
+        }));
+        setLinks(mappedLinks);
+      } else {
+        setLinks([]);
+      }
     } catch (error) {
       console.error("Error fetching links:", error);
     } finally {
