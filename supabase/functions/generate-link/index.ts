@@ -1,68 +1,60 @@
-/// <reference types="https://esm.sh/v135/@supabase/functions-js@2.4.1/src/edge-runtime.d.ts" />
+// @ts-nocheck
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
-import { Cloudinary } from "https://esm.sh/@cloudinary/url-gen@1.19.0";
-import { text } from "https://esm.sh/@cloudinary/url-gen@1.19.0/qualifiers/source";
-import { Position } from "https://esm.sh/@cloudinary/url-gen@1.19.0/qualifiers/position";
-import { compass } from "https://esm.sh/@cloudinary/url-gen@1.19.0/qualifiers/gravity";
-import { TextStyle } from "https://esm.sh/@cloudinary/url-gen@1.19.0/qualifiers/textStyle";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Por favor, me forneça os Public IDs das outras duas imagens para substituir os placeholders.
-const TEMPLATE_CONFIG: { [key: string]: any } = {
+const CLOUDINARY_CLOUD_NAME = 'dm7142snq';
+const CLOUDINARY_BASE_URL = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
+// Simplified config for manual URL building
+const TEMPLATE_CONFIG = {
   template1: {
     publicId: 'Gemini_Generated_Image_pvjmrdpvjmrdpvjm_ql4na5',
-    title: {
-      font: 'Arial',
-      size: 70,
-      color: '000000',
-      position: new Position().gravity(compass('center')).offsetY(-50),
-    },
-    subtitle: {
-      font: 'Arial',
-      size: 40,
-      color: '555555',
-      position: new Position().gravity(compass('center')).offsetY(50),
-    }
+    title: { font: 'Arial', size: 70, color: '000000', offsetY: -50 },
+    subtitle: { font: 'Arial', size: 40, color: '555555', offsetY: 50 },
   },
   template2: {
     publicId: 'placeholder_template_2', // SUBSTITUIR
-    title: {
-      font: 'Arial',
-      size: 70,
-      color: 'FFFFFF',
-      position: new Position().gravity(compass('center')).offsetY(-50),
-    },
-    subtitle: {
-      font: 'Arial',
-      size: 40,
-      color: 'DDDDDD',
-      position: new Position().gravity(compass('center')).offsetY(50),
-    }
+    title: { font: 'Arial', size: 70, color: 'FFFFFF', offsetY: -50 },
+    subtitle: { font: 'Arial', size: 40, color: 'DDDDDD', offsetY: 50 },
   },
   template3: {
     publicId: 'placeholder_template_3', // SUBSTITUIR
-    title: {
-      font: 'Arial',
-      size: 70,
-      color: '00008B',
-      position: new Position().gravity(compass('center')).offsetY(-50),
-    },
-    subtitle: {
-      font: 'Arial',
-      size: 40,
-      color: '1E90FF',
-      position: new Position().gravity(compass('center')).offsetY(50),
-    }
+    title: { font: 'Arial', size: 70, color: '00008B', offsetY: -50 },
+    subtitle: { font: 'Arial', size: 40, color: '1E90FF', offsetY: 50 },
   }
 };
 
-const CLOUDINARY_CLOUD_NAME = 'dm7142snq';
+// Helper to build the URL manually
+function generateCloudinaryUrl(publicId: string, title: string, subtitle: string | undefined, config: any) {
+  const transformations = [];
+
+  // Cloudinary requires special encoding for text overlays
+  const encodeText = (text: string) => {
+    return encodeURIComponent(text).replace(/,/g, '%252C').replace(/\//g, '%252F');
+  }
+
+  // Title transformation
+  const encodedTitle = encodeText(title);
+  const titleTransformation = `l_text:${config.title.font}_${config.title.size}_bold:${encodedTitle},co_rgb:${config.title.color},g_center,y_${config.title.offsetY}`;
+  transformations.push(titleTransformation);
+
+  // Subtitle transformation (if it exists)
+  if (subtitle) {
+    const encodedSubtitle = encodeText(subtitle);
+    const subtitleTransformation = `l_text:${config.subtitle.font}_${config.subtitle.size}:${encodedSubtitle},co_rgb:${config.subtitle.color},g_center,y_${config.subtitle.offsetY}`;
+    transformations.push(subtitleTransformation);
+  }
+
+  const transformationString = transformations.join('/');
+  return `${CLOUDINARY_BASE_URL}/${transformationString}/${publicId}.png`;
+}
+
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -92,7 +84,7 @@ serve(async (req) => {
       });
     }
 
-    const config = TEMPLATE_CONFIG[template];
+    const config = TEMPLATE_CONFIG[template as keyof typeof TEMPLATE_CONFIG];
     if (!config) {
       return new Response(JSON.stringify({ error: 'Invalid template' }), {
         status: 400,
@@ -100,30 +92,7 @@ serve(async (req) => {
       });
     }
 
-    const cld = new Cloudinary({ cloud: { cloudName: CLOUDINARY_CLOUD_NAME } });
-    const cldImage = cld.image(config.publicId);
-
-    cldImage.overlay(
-      text(
-        encodeURIComponent(title),
-        new TextStyle(config.title.font, config.title.size).fontWeight('bold')
-      )
-      .textColor(`#${config.title.color}`)
-      .position(config.title.position)
-    );
-
-    if (subtitle) {
-      cldImage.overlay(
-        text(
-          encodeURIComponent(subtitle),
-          new TextStyle(config.subtitle.font, config.subtitle.size)
-        )
-        .textColor(`#${config.subtitle.color}`)
-        .position(config.subtitle.position)
-      );
-    }
-
-    const ogImageUrl = cldImage.toURL();
+    const ogImageUrl = generateCloudinaryUrl(config.publicId, title, subtitle, config);
 
     const { data: newLink, error } = await supabaseClient
       .from('links')
